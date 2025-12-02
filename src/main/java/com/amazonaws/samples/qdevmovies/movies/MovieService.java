@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 @Service
 public class MovieService {
@@ -68,5 +69,60 @@ public class MovieService {
             return Optional.empty();
         }
         return Optional.ofNullable(movieMap.get(id));
+    }
+
+    /**
+     * Search for movies based on multiple criteria.
+     * Arrr! This method be the treasure hunter's best friend, matey!
+     * 
+     * @param name Movie name to search for (case-insensitive partial match)
+     * @param id Specific movie ID to find
+     * @param genre Genre to filter by (case-insensitive partial match)
+     * @return List of movies matching the search criteria
+     */
+    public List<Movie> searchMovies(String name, Long id, String genre) {
+        logger.info("Ahoy! Searching for movie treasures with criteria - name: {}, id: {}, genre: {}", name, id, genre);
+        
+        List<Movie> results = new ArrayList<>(movies);
+        
+        // Filter by movie name if provided
+        if (name != null && !name.trim().isEmpty()) {
+            String searchName = name.trim().toLowerCase();
+            results = results.stream()
+                    .filter(movie -> movie.getMovieName().toLowerCase().contains(searchName))
+                    .collect(Collectors.toList());
+        }
+        
+        // Filter by ID if provided
+        if (id != null && id > 0) {
+            results = results.stream()
+                    .filter(movie -> movie.getId() == id)
+                    .collect(Collectors.toList());
+        }
+        
+        // Filter by genre if provided
+        if (genre != null && !genre.trim().isEmpty()) {
+            String searchGenre = genre.trim().toLowerCase();
+            results = results.stream()
+                    .filter(movie -> movie.getGenre().toLowerCase().contains(searchGenre))
+                    .collect(Collectors.toList());
+        }
+        
+        logger.info("Found {} movie treasures matching the search criteria", results.size());
+        return results;
+    }
+
+    /**
+     * Get all unique genres from the movie collection.
+     * Perfect for helping landlubbers choose their preferred treasure type!
+     * 
+     * @return List of unique genres
+     */
+    public List<String> getAllGenres() {
+        return movies.stream()
+                .map(Movie::getGenre)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
     }
 }
