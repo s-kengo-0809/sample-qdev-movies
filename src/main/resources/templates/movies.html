@@ -3,20 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Movies This Month</title>
+    <title>Ahoy! Movie Treasures This Month</title>
     <link rel="stylesheet" th:href="@{/css/movies.css}">
+    <style>
+        .search-section {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .search-title {
+            color: #f39c12;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: end;
+        }
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+        }
+        .search-label {
+            color: #ecf0f1;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .search-input, .search-select {
+            padding: 8px 12px;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            background: #ecf0f1;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .search-input:focus, .search-select:focus {
+            outline: none;
+            border-color: #f39c12;
+        }
+        .search-button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            height: fit-content;
+        }
+        .search-button:hover {
+            background: #c0392b;
+        }
+        .clear-button {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            height: fit-content;
+        }
+        .clear-button:hover {
+            background: #7f8c8d;
+        }
+        .search-message {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .search-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .search-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .search-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .loading {
+            text-align: center;
+            color: #f39c12;
+            font-style: italic;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
-        <h1>Free Movies This Month</h1>
-        <div class="movies-grid">
+        <h1>🏴‍☠️ Ahoy Matey! Free Movie Treasures This Month 🏴‍☠️</h1>
+        
+        <!-- Search Section -->
+        <div class="search-section">
+            <h2 class="search-title">⚓ Hunt for Yer Perfect Movie Treasure! ⚓</h2>
+            <form class="search-form" id="movieSearchForm">
+                <div class="search-group">
+                    <label class="search-label" for="searchName">🎬 Movie Name:</label>
+                    <input type="text" id="searchName" name="name" class="search-input" 
+                           placeholder="Enter movie name, ye scallywag...">
+                </div>
+                <div class="search-group">
+                    <label class="search-label" for="searchId">🆔 Movie ID:</label>
+                    <input type="number" id="searchId" name="id" class="search-input" 
+                           placeholder="Enter ID number..." min="1">
+                </div>
+                <div class="search-group">
+                    <label class="search-label" for="searchGenre">🎭 Genre:</label>
+                    <select id="searchGenre" name="genre" class="search-select">
+                        <option value="">Choose yer treasure type...</option>
+                        <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}">Genre</option>
+                    </select>
+                </div>
+                <button type="submit" class="search-button">🔍 Search Treasures!</button>
+                <button type="button" class="clear-button" onclick="clearSearch()">🧹 Clear Search</button>
+            </form>
+            <div id="searchMessage" class="search-message" style="display: none;"></div>
+        </div>
+
+        <!-- Movies Grid -->
+        <div class="movies-grid" id="moviesGrid">
             <div class="movie-card" th:each="movie : ${movies}">
                 <div class="movie-icon" th:text="${movie.icon}">🎬</div>
                 <h3 th:text="${movie.movieName}">Movie Title</h3>
                 <div class="movie-details">
-                    <p class="director">Director: <span th:text="${movie.director}">Director Name</span></p>
+                    <p class="director">Captain: <span th:text="${movie.director}">Director Name</span></p>
                     <p class="year">Year: <span th:text="${movie.year}">2023</span></p>
-                    <p class="genre">Genre: <span th:text="${movie.genre}">Drama</span></p>
+                    <p class="genre">Treasure Type: <span th:text="${movie.genre}">Drama</span></p>
                     <p class="duration">Duration: <span th:text="${movie.duration}">120</span> minutes</p>
                 </div>
                 <div class="rating">
@@ -26,9 +155,138 @@
                     </span>
                     <span class="rating-score" th:text="${#numbers.formatDecimal(movie.imdbRating, 1, 1)} + '/5'">5.0/5</span>
                 </div>
-                <a th:href="@{/movies/{id}/details(id=${movie.id})}" class="details-btn">View Details</a>
+                <a th:href="@{/movies/{id}/details(id=${movie.id})}" class="details-btn">View Treasure Details</a>
             </div>
         </div>
     </div>
+
+    <script>
+        // Store original movies for clearing search
+        let originalMovies = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Store original movies
+            originalMovies = Array.from(document.querySelectorAll('.movie-card')).map(card => card.outerHTML);
+            
+            // Add form submit handler
+            document.getElementById('movieSearchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                searchMovies();
+            });
+        });
+
+        function searchMovies() {
+            const form = document.getElementById('movieSearchForm');
+            const formData = new FormData(form);
+            const searchParams = new URLSearchParams();
+            
+            // Add non-empty parameters to search
+            for (let [key, value] of formData.entries()) {
+                if (value.trim() !== '') {
+                    searchParams.append(key, value.trim());
+                }
+            }
+            
+            // Show loading message
+            showMessage('🔍 Searching for movie treasures...', 'info');
+            
+            // Make API call
+            fetch('/movies/search?' + searchParams.toString())
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displaySearchResults(data.results);
+                        showMessage(data.message, 'success');
+                    } else {
+                        if (data.results && data.results.length > 0) {
+                            displaySearchResults(data.results);
+                        }
+                        showMessage(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Arrr! Search failed:', error);
+                    showMessage('Shiver me timbers! Something went wrong with the search. Try again, ye landlubber!', 'error');
+                });
+        }
+
+        function displaySearchResults(movies) {
+            const moviesGrid = document.getElementById('moviesGrid');
+            
+            if (movies.length === 0) {
+                moviesGrid.innerHTML = '<div style="text-align: center; color: #7f8c8d; font-size: 1.2em; padding: 40px;">🏴‍☠️ No movie treasures found, matey! Try different search criteria. 🏴‍☠️</div>';
+                return;
+            }
+            
+            moviesGrid.innerHTML = movies.map(movie => `
+                <div class="movie-card">
+                    <div class="movie-icon">${getMovieIcon(movie.movieName)}</div>
+                    <h3>${movie.movieName}</h3>
+                    <div class="movie-details">
+                        <p class="director">Captain: <span>${movie.director}</span></p>
+                        <p class="year">Year: <span>${movie.year}</span></p>
+                        <p class="genre">Treasure Type: <span>${movie.genre}</span></p>
+                        <p class="duration">Duration: <span>${movie.duration}</span> minutes</p>
+                    </div>
+                    <div class="rating">
+                        <span class="stars">
+                            ${generateStars(movie.imdbRating)}
+                        </span>
+                        <span class="rating-score">${movie.imdbRating.toFixed(1)}/5</span>
+                    </div>
+                    <a href="/movies/${movie.id}/details" class="details-btn">View Treasure Details</a>
+                </div>
+            `).join('');
+        }
+
+        function generateStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    stars += '★';
+                } else if (i - 0.5 === rating) {
+                    stars += '⭐';
+                } else {
+                    stars += '☆';
+                }
+            }
+            return stars;
+        }
+
+        function getMovieIcon(movieName) {
+            // Simple icon mapping based on movie name
+            const icons = ['🎬', '🎭', '🎪', '🎨', '🎯', '🎲', '🎸', '🎺', '🎻', '🎤'];
+            const hash = movieName.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+            return icons[hash % icons.length];
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('searchMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = `search-message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            // Hide message after 5 seconds for success/info messages
+            if (type === 'success' || type === 'info') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function clearSearch() {
+            // Clear form
+            document.getElementById('movieSearchForm').reset();
+            
+            // Restore original movies
+            const moviesGrid = document.getElementById('moviesGrid');
+            moviesGrid.innerHTML = originalMovies.join('');
+            
+            // Hide message
+            document.getElementById('searchMessage').style.display = 'none';
+            
+            showMessage('🧹 Search cleared! Showing all movie treasures again, matey!', 'info');
+        }
+    </script>
 </body>
 </html>
